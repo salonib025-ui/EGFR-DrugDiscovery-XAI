@@ -34,7 +34,7 @@ APPROVED_EGFR_DRUGS = [
     },
     {
         "name": "Afatinib (Gilotrif)",
-        "smiles": "CN(C)C/C=C/C(=O)Nc1cc2c(Nc3ccc(Cl)c(F)c3)ncnc2cc1O[C@H]1CCOC1",
+        "smiles": "CN(C)C/C=C/C(=O)Nc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1O[C@H]1CCOC1",
         "generation": "2nd Generation (Irreversible)",
         "fda_approval_year": 2013,
         "mechanism": "Covalent irreversible ErbB family blocker (EGFR, HER2, HER4) binding Cys797.",
@@ -44,7 +44,7 @@ APPROVED_EGFR_DRUGS = [
     },
     {
         "name": "Osimertinib (Tagrisso)",
-        "smiles": "CN(C)CC=CC(=O)Nc1cc(Nc2ncc(c(n2)C(F)(F)F)Nc3ccccc3N(C)C)c(OC)cc1NC(=O)C=C",
+        "smiles": "CN1C=C(C2=CC=CC=C21)C3=NC(=NC=C3)NC4=C(C=C(C(=C4)NC(=O)C=C)N(C)CCN(C)C)OC",
         "generation": "3rd Generation (Mutant-Selective)",
         "fda_approval_year": 2015,
         "mechanism": "Covalently targets Cys797 while sparing wild-type EGFR; overcomes T790M gatekeeper mutation.",
@@ -64,7 +64,7 @@ APPROVED_EGFR_DRUGS = [
     },
     {
         "name": "Dacomitinib (Vizimpro)",
-        "smiles": "CN(C)CC=CC(=O)Nc1cc2c(Nc3ccc(F)c(Cl)c3)ncnc2cc1OCC4CCN(C)CC4",
+        "smiles": "COC1=C(C=C2C(=C1)N=CN=C2NC3=CC(=C(C=C3)F)Cl)NC(=O)C=CCN4CCCCC4",
         "generation": "2nd Generation (Irreversible)",
         "fda_approval_year": 2018,
         "mechanism": "Second-generation irreversible pan-HER (EGFR, HER2, HER4) tyrosine kinase inhibitor.",

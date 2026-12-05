@@ -110,7 +110,7 @@ class EGFRModelPredictor:
         # Select model
         selected_model = self.rf_model if model_type == "Random Forest" else self.gb_model
         
-        probs = selected_model.predict_proba(features)[0]
+        probs = selected_model.predicted_probabilities(features)[0]
         prob_active = float(probs[1])
         prob_inactive = float(probs[0])
         
@@ -125,7 +125,7 @@ class EGFRModelPredictor:
             confidence = "Moderate Confidence Active"
             confidence_level = "Moderate"
         elif prob_active >= 0.45:
-            confidence = "Borderline / Intermediate"
+            confidence = "Uncertain"
             confidence_level = "Low"
         elif prob_active >= 0.20:
             confidence = "Moderate Confidence Inactive"

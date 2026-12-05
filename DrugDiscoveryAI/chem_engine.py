@@ -12,6 +12,7 @@ import numpy as np
 from rdkit import Chem, RDLogger
 from rdkit.Chem import AllChem, Descriptors, Lipinski, QED, Draw
 from rdkit.Chem.Draw import rdMolDraw2D
+from rdkit.Chem.MolStandardize import rdMolStandardize
 
 # Suppress verbose RDKit warnings
 RDLogger.DisableLog("rdApp.*")
@@ -31,6 +32,35 @@ DESCRIPTOR_NAMES = [
 ]
 
 
+_LARGEST_FRAGMENT = rdMolStandardize.LargestFragmentChooser()
+_UNCHARGER = rdMolStandardize.Uncharger()
+
+
+def standardize_mol(mol: Chem.Mol) -> Optional[Chem.Mol]:
+    """
+    Keeps the largest fragment (drops salts and counter-ions) and neutralizes charges.
+    Used for training, evaluation and inference so every molecule is featurized the same way.
+    Returns the input molecule unchanged if standardization raises an error.
+    """
+    if mol is None:
+        return None
+    try:
+        std = _LARGEST_FRAGMENT.choose(mol)
+        std = _UNCHARGER.uncharge(std)
+        Chem.SanitizeMol(std)
+        return std
+    except Exception:
+        return mol
+
+
+def standardize_smiles(smiles: str) -> Optional[str]:
+    """Returns the canonical isomeric SMILES of the standardized parent molecule, or None if invalid."""
+    mol = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) and smiles.strip() else None
+    if mol is None:
+        return None
+    return Chem.MolToSmiles(standardize_mol(mol), isomericSmiles=True)
+
+
 def validate_smiles(smiles: str) -> Tuple[bool, Optional[Chem.Mol], str]:
     """
     Validates and parses a SMILES string.
@@ -44,6 +74,7 @@ def validate_smiles(smiles: str) -> Tuple[bool, Optional[Chem.Mol], str]:
         mol = Chem.MolFromSmiles(clean_smiles)
         if mol is None:
             return False, None, "Invalid SMILES syntax: RDKit could not parse molecule."
+        mol = standardize_mol(mol)  # largest fragment + neutralized, same as in training
         canonical_smiles = Chem.MolToSmiles(mol, isomericSmiles=True)
         return True, mol, canonical_smiles
     except Exception as e:
@@ -155,6 +186,7 @@ def evaluate_drug_likeness(mol: Chem.Mol) -> Dict[str, Any]:
                 "TPSA <= 140 Å²": {"value": desc["TPSA"], "pass": tpsa_pass, "threshold": "≤ 140"}
             }
         },
+        # Heuristic: fixed values chosen by rule violations. Not a computed bioavailability score.
         "bioavailability_score": 0.85 if (lipinski_violations == 0 and veber_violations == 0) else (0.56 if lipinski_violations <= 1 else 0.17)
     }
 
@@ -239,33 +271,27 @@ def draw_molecule_2d_png(
 
 def generate_3d_conformer_block(mol: Chem.Mol) -> Tuple[bool, str, str]:
     """
-    Generates a 3D conformer using ETKDGv3 and MMFF94 force-field energy minimization.
+    Generates a single ETKDGv3 conformer and minimizes it with MMFF94 (UFF if MMFF has no parameters).
+    This is one low-energy conformer, not a binding pose or a global minimum.
     Returns: (success, mol_block_or_error, pdb_block)
     """
     if mol is None:
         return False, "Invalid molecule", ""
-    
+
     try:
         mol_h = Chem.AddHs(mol)
         params = AllChem.ETKDGv3()
         params.randomSeed = 42
-        
-        embed_result = AllChem.EmbedMolecule(mol_h, params)
-        if embed_result != 0:
-            # Fallback to standard embed
-            AllChem.EmbedMolecule(mol_h, randomSeed=42)
-        
-        # Optimize with MMFF94 force field
-        try:
-            AllChem.MMFFOptimizeMolecule(mol_h, maxIters=500)
-        except Exception:
-            try:
-                AllChem.UFFOptimizeMolecule(mol_h, maxIters=500)
-            except Exception:
-                pass
-        
-        mol_block = Chem.MolToMolBlock(mol_h)
-        pdb_block = Chem.MolToPDBBlock(mol_h)
-        return True, mol_block, pdb_block
+        if AllChem.EmbedMolecule(mol_h, params) != 0:
+            params.useRandomCoords = True
+            if AllChem.EmbedMolecule(mol_h, params) != 0:
+                return False, "Could not generate a 3D conformer for this molecule.", ""
+
+        if AllChem.MMFFHasAllMoleculeParams(mol_h):
+            AllChem.MMFFOptimizeMolecule(mol_h, maxIters=2000)
+        else:
+            AllChem.UFFOptimizeMolecule(mol_h, maxIters=2000)
+
+        return True, Chem.MolToMolBlock(mol_h), Chem.MolToPDBBlock(mol_h)
     except Exception as e:
         return False, f"3D generation error: {str(e)}", ""

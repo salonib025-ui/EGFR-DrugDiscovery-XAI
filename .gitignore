@@ -1,23 +1,11 @@
-# Python virtual environment
-.venv/
-env/
-venv/
-ENV/
-
-# Python cache & compiled files
 __pycache__/
-*.py[cod]
-*$py.class
-*.pkl.tmp
-
-# Streamlit
-.streamlit/*
-!.streamlit/config.toml
-
-# Testing & temp outputs
-test_screening_report.pdf
-
-# OS artifacts
-.DS_Store
-Thumbs.db
-desktop.ini
+*.pyc
+.env
+.venv/
+venv/
+.streamlit/secrets.toml
+.pytest_cache/
+*.pkl
+DrugDiscoveryAI/data/*_before_standardization.csv
+.vscode/
+.idea/

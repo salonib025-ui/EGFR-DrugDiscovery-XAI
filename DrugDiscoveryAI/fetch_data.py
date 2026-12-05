@@ -15,6 +15,7 @@ from typing import List, Dict, Any, Optional
 import requests
 import pandas as pd
 import numpy as np
+from chem_engine import standardize_smiles
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -203,6 +204,9 @@ def process_and_label_dataset(raw_records: List[Dict[str, Any]]) -> pd.DataFrame
     # Drop missing essential columns
     df = df.dropna(subset=["canonical_smiles", "standard_value"])
     
+    df["canonical_smiles"] = df["canonical_smiles"].apply(standardize_smiles)
+    df = df.dropna(subset=["canonical_smiles"])
+    
     # Calculate pIC50
     df["pIC50"] = df["standard_value"].apply(ic50_to_pic50)
     df = df.dropna(subset=["pIC50"])
@@ -245,10 +249,9 @@ def download_and_save_data(output_path: str = OUTPUT_CSV) -> pd.DataFrame:
     records = fetch_chembl_egfr_data(max_records=1200)
     logger.info(f"Downloaded {len(records)} records from ChEMBL.")
     
-    fallback_records = get_curated_egfr_fallback_dataset()
-    # Also append all curated inactives to enrich negative examples for balance
-    records.extend([r for r in fallback_records if r.get("standard_value", 0) >= 10000])
-    records.extend(fallback_records[:10])
+    if len(records) < 100:
+        raise RuntimeError(f"Only {len(records)} records came back from ChEMBL. Check your connection and retry.")
+    
 
     df = process_and_label_dataset(records)
     logger.info(f"Dataset processed: {len(df)} total samples.")
