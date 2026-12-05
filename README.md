@@ -12,7 +12,7 @@ An end-to-end, interpretable machine-learning app that predicts whether a compou
 
 | SHAP explanation | Drug-likeliness |
 | :---: | :---: |
-| ![SHAP atom-level highlighting](docs/explainable_ai.png) | ![Drug-likeness radar](docs/drug_likeness.png) |
+| ![SHAP atom-level highlighting](docs/explainable_ai.png) | ![Drug-likeness radar](docs/drug_likeliness.png) |
 
 | Model performance | Screening reports |
 | :---: | :---: |
