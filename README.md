@@ -5,6 +5,19 @@ An end-to-end, interpretable machine-learning app that predicts whether a compou
 
 > This is a computational prioritisation tool. Predictions have not been experimentally validated and are not a substitute for lab testing.
 
+## 📸 Screenshots
+ |Overview | Molecular screening |
+ | :---: | :---: |
+ | ![Overview](docs/overview.png) | ![Molecular screening](docs/molecular_screening.png) |
+
+| SHAP explanation | Drug-likeliness |
+| :---: | :---: |
+| ![SHAP atom-level highlighting](docs/explainable_ai.png) | ![Drug-likeness radar](docs/drug-likeness.png) |
+
+| Model performance | Screening reports |
+| :---: | :---: |
+| ![Similarity search](docs/model_performance.png) | ![Similarity search](docs/sreening_reports.png) |
+
 ---
 
 ## 🌟 Key Capabilities
